@@ -5,6 +5,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,25 +59,28 @@ fun DropdownField(
     required: Boolean = false,
     onSelect: (String) -> Unit,
 ) {
-    var expanded = false
+    var expanded by remember { mutableStateOf(false) }
     Column {
         FieldLabel(label, required)
         Spacer(Modifier.height(4.dp))
         ExposedDropdownMenuBox(
-            expanded = false,
-            onExpandedChange = {},
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
         ) {
             OutlinedTextField(
                 value = options.firstOrNull { it.first == value }?.second ?: "",
                 onValueChange = {},
                 readOnly = true,
                 placeholder = { Text(placeholder) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = false) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
             )
-            ExposedDropdownMenu(expanded = false, onDismissRequest = {}) {
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { (v, l) ->
-                    DropdownMenuItem(text = { Text(l) }, onClick = { onSelect(v) })
+                    DropdownMenuItem(text = { Text(l) }, onClick = {
+                        onSelect(v)
+                        expanded = false
+                    })
                 }
             }
         }
@@ -83,8 +90,8 @@ fun DropdownField(
 @Composable
 fun SaveButton(
     loading: Boolean,
-    onClick: () -> Unit,
     label: String = "Save",
+    onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
