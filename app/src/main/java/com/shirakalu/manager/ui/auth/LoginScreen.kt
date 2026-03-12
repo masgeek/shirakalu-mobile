@@ -2,6 +2,7 @@ package com.shirakalu.manager.ui.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +77,10 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             }
         }
 
-        Text("Username", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text("Username",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold
+        )
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = state.username,
@@ -107,6 +111,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(50.dp),
             enabled = !state.loading,
             colors = ButtonDefaults.buttonColors(containerColor = FarmGreen),
+            shape = RoundedCornerShape(15.dp) // adjust dp for more/less rounding
         ) {
             if (state.loading) {
                 CircularProgressIndicator(
