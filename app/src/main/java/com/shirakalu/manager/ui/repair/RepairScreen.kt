@@ -47,7 +47,8 @@ fun RepairScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Date", required = true)
         OutlinedTextField(value = date, onValueChange = { date = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") },
+            colors = formTextFieldColors())
 
         DropdownField(label = "Asset", value = assetId, required = true,
             options = formData.assets.map { it.id to it.name }, onSelect = { assetId = it })
@@ -55,20 +56,24 @@ fun RepairScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
         FieldLabel("Fault Description", required = true)
         OutlinedTextField(value = faultDescription, onValueChange = { faultDescription = it },
             modifier = Modifier.fillMaxWidth(), minLines = 2,
-            placeholder = { Text("Describe the fault or issue") })
+            placeholder = { Text("Describe the fault or issue") },
+            colors = formTextFieldColors())
 
         FieldLabel("Work Done (optional)")
         OutlinedTextField(value = workDone, onValueChange = { workDone = it },
             modifier = Modifier.fillMaxWidth(), minLines = 2,
-            placeholder = { Text("Describe the work carried out") })
+            placeholder = { Text("Describe the work carried out") },
+            colors = formTextFieldColors())
 
         FieldLabel("Mechanic Name (optional)")
         OutlinedTextField(value = mechanicName, onValueChange = { mechanicName = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Mechanic / technician name") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Mechanic / technician name") },
+            colors = formTextFieldColors())
 
         FieldLabel("Labour Cost (KES, optional)")
         OutlinedTextField(value = labourCost, onValueChange = { labourCost = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") },
+            colors = formTextFieldColors())
 
         DropdownField(label = "Status", value = status, required = true,
             options = STATUSES, onSelect = { status = it })

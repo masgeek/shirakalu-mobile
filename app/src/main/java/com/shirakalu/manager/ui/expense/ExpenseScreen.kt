@@ -44,7 +44,8 @@ fun ExpenseScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Date", required = true)
         OutlinedTextField(value = date, onValueChange = { date = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") },
+            colors = formTextFieldColors())
 
         DropdownField(
             label = "Category", value = categoryId, required = true,
@@ -54,11 +55,13 @@ fun ExpenseScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Amount (KES)", required = true)
         OutlinedTextField(value = amount, onValueChange = { amount = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") },
+            colors = formTextFieldColors())
 
         FieldLabel("Description")
         OutlinedTextField(value = description, onValueChange = { description = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Optional description") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Optional description") },
+            colors = formTextFieldColors())
 
         DropdownField(
             label = "Asset (optional)", value = assetId,

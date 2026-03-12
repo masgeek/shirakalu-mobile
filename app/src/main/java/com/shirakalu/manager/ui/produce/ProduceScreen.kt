@@ -60,31 +60,36 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Date", required = true)
         OutlinedTextField(value = date, onValueChange = { date = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") },
+            colors = formTextFieldColors())
 
         DropdownField(label = "Category", value = produceCategory, required = true,
             options = CATEGORIES, onSelect = { produceCategory = it })
 
         FieldLabel("Produce Name", required = true)
         OutlinedTextField(value = produceName, onValueChange = { produceName = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("e.g. Maize, Milk, Tomatoes") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("e.g. Maize, Milk, Tomatoes") },
+            colors = formTextFieldColors())
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 FieldLabel("Quantity", required = true)
                 OutlinedTextField(value = quantity, onValueChange = { quantity = it },
-                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0") })
+                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0") },
+                    colors = formTextFieldColors())
             }
             Column(Modifier.weight(1f)) {
                 FieldLabel("Unit", required = true)
                 OutlinedTextField(value = unit, onValueChange = { unit = it },
-                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("kg / bags / litres") })
+                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("kg / bags / litres") },
+                    colors = formTextFieldColors())
             }
         }
 
         FieldLabel("Unit Price (KES)", required = true)
         OutlinedTextField(value = unitPrice, onValueChange = { unitPrice = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") },
+            colors = formTextFieldColors())
 
         if (total != null) {
             Surface(
@@ -109,7 +114,8 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Buyer Name (optional)")
         OutlinedTextField(value = buyerName, onValueChange = { buyerName = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Customer / buyer") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Customer / buyer") },
+            colors = formTextFieldColors())
 
         DropdownField(label = "Payment Method (optional)", value = paymentMethod,
             options = PAYMENT_METHODS, onSelect = { paymentMethod = it })
@@ -121,7 +127,8 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
         FieldLabel("Notes (optional)")
         OutlinedTextField(value = notes, onValueChange = { notes = it },
             modifier = Modifier.fillMaxWidth(), minLines = 2,
-            placeholder = { Text("Any additional notes") })
+            placeholder = { Text("Any additional notes") },
+            colors = formTextFieldColors())
 
         SaveButton(loading = loading, label = "Save Sale") {
             val qty = quantity.toDoubleOrNull()

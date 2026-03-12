@@ -60,33 +60,39 @@ fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         FieldLabel("Date", required = true)
         OutlinedTextField(value = date, onValueChange = { date = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("YYYY-MM-DD") },
+            colors = formTextFieldColors())
 
         DropdownField(label = "Asset", value = assetId, required = true,
             options = formData.assets.map { it.id to it.name }, onSelect = { assetId = it })
 
         FieldLabel("Service Type", required = true)
         OutlinedTextField(value = serviceType, onValueChange = { serviceType = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("e.g. Tractor hire, Transport") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("e.g. Tractor hire, Transport") },
+            colors = formTextFieldColors())
 
         FieldLabel("Client Name (optional)")
         OutlinedTextField(value = clientName, onValueChange = { clientName = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Customer / client name") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("Customer / client name") },
+            colors = formTextFieldColors())
 
         FieldLabel("Amount (KES)", required = true)
         OutlinedTextField(value = amount, onValueChange = { amount = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") })
+            modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") },
+            colors = formTextFieldColors())
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 FieldLabel("Rate (optional)")
                 OutlinedTextField(value = rate, onValueChange = { rate = it },
-                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") })
+                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0.00") },
+                    colors = formTextFieldColors())
             }
             Column(Modifier.weight(1f)) {
                 FieldLabel("Qty (hrs/days/km)")
                 OutlinedTextField(value = hoursOrDays, onValueChange = { hoursOrDays = it },
-                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0") })
+                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("0") },
+                    colors = formTextFieldColors())
             }
         }
 
