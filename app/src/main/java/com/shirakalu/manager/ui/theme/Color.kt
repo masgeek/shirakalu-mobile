@@ -16,7 +16,7 @@ val CardDark = Color(0xFF1C2620)
 
 // Text / content
 val OnSurfaceLight = Color(0xFF111111)   // near-black — main text on light surfaces
-val OnSurfaceDark = Color(0xFFFFFFFF)   // pure white — main text on dark surfaces
+val OnSurfaceDark = Color(0xFF6B6969)   // pure white — main text on dark surfaces
 val OnSurfaceVarLight = Color(0xFF3A4D3C)   // secondary text / placeholder on light
 val OnSurfaceVarDark = Color(0xFF0F940F)   // secondary text / placeholder on dark
 
