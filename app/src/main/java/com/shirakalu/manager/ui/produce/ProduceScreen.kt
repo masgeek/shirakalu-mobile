@@ -10,18 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.data.network.model.CreateProduceSaleRequest
+import com.shirakalu.manager.data.repository.SaveResult
 import com.shirakalu.manager.ui.common.*
 import java.time.LocalDate
-
-private val CATEGORIES = listOf(
-    "crops" to "Crops", "livestock" to "Livestock", "eggs" to "Eggs",
-    "dairy" to "Dairy", "honey" to "Honey", "other" to "Other",
-)
-
-private val PAYMENT_METHODS = listOf(
-    "" to "Select payment…",
-    "cash" to "Cash", "mpesa" to "M-Pesa", "bank_transfer" to "Bank Transfer",
-)
 
 @Composable
 fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
@@ -44,6 +35,10 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
     val total = quantity.toDoubleOrNull()?.let { q -> unitPrice.toDoubleOrNull()?.let { p -> q * p } }
 
+    // Dropdown option lists from the database
+    val categoryOptions = formData.produceCategories
+    val paymentOptions  = listOf("" to "Select payment…") + formData.paymentMethods
+
     fun reset() {
         date = LocalDate.now().toString(); produceCategory = ""; produceName = ""
         quantity = ""; unit = ""; unitPrice = ""; buyerName = ""
@@ -64,7 +59,7 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             colors = formTextFieldColors())
 
         DropdownField(label = "Category", value = produceCategory, required = true,
-            options = CATEGORIES, onSelect = { produceCategory = it })
+            options = categoryOptions, onSelect = { produceCategory = it })
 
         FieldLabel("Produce Name", required = true)
         OutlinedTextField(value = produceName, onValueChange = { produceName = it },
@@ -93,20 +88,20 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
 
         if (total != null) {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = MaterialTheme.shapes.small,
+                color    = MaterialTheme.colorScheme.primaryContainer,
+                shape    = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier              = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text("Total", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     Text(
                         "KES %,.2f".format(total),
-                        fontSize = 18.sp,
+                        fontSize   = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color      = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -118,7 +113,7 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             colors = formTextFieldColors())
 
         DropdownField(label = "Payment Method (optional)", value = paymentMethod,
-            options = PAYMENT_METHODS, onSelect = { paymentMethod = it })
+            options = paymentOptions, onSelect = { paymentMethod = it })
 
         DropdownField(label = "Season (optional)", value = seasonId,
             options = listOf("" to "No season") + formData.seasons.map { it.id to it.name },
@@ -131,7 +126,7 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             colors = formTextFieldColors())
 
         SaveButton(loading = loading, label = "Save Sale") {
-            val qty = quantity.toDoubleOrNull()
+            val qty   = quantity.toDoubleOrNull()
             val price = unitPrice.toDoubleOrNull()
             if (produceCategory.isBlank() || produceName.isBlank() || qty == null || qty <= 0
                 || unit.isBlank() || price == null || price < 0) {
@@ -140,14 +135,24 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             }
             loading = true; message = null
             scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
-                app.api.createProduceSale(CreateProduceSaleRequest(
-                    date = date, produceCategory = produceCategory,
-                    produceName = produceName.trim(), quantity = qty, unit = unit.trim(),
-                    unitPrice = price, buyerName = buyerName.ifBlank { null },
-                    paymentMethod = paymentMethod.ifBlank { null },
-                    seasonId = seasonId.ifBlank { null }, notes = notes.ifBlank { null },
-                ))
-                message = "Produce sale saved successfully."
+                val result = app.operationRepo.createProduceSale(
+                    CreateProduceSaleRequest(
+                        date            = date,
+                        produceCategory = produceCategory,
+                        produceName     = produceName.trim(),
+                        quantity        = qty,
+                        unit            = unit.trim(),
+                        unitPrice       = price,
+                        buyerName       = buyerName.ifBlank { null },
+                        paymentMethod   = paymentMethod.ifBlank { null },
+                        seasonId        = seasonId.ifBlank { null },
+                        notes           = notes.ifBlank { null },
+                    )
+                )
+                message = if (result == SaveResult.Queued)
+                    "Saved offline — will sync when connected."
+                else
+                    "Produce sale saved successfully."
                 reset()
                 loading = false
             }

@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.data.network.model.CreateExpenseRequest
+import com.shirakalu.manager.data.repository.SaveResult
 import com.shirakalu.manager.ui.common.*
 import java.time.LocalDate
 
@@ -83,14 +84,21 @@ fun ExpenseScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             }
             loading = true
             message = null
-            scope.launchApi(onError = { message = "Error: $it" }) {
-                app.api.createExpense(CreateExpenseRequest(
-                    date = date, amount = amt, categoryId = categoryId,
-                    description = description.ifBlank { null },
-                    machineId = assetId.ifBlank { null },
-                    seasonId  = seasonId.ifBlank { null },
-                ))
-                message = "Expense saved successfully."
+            scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
+                val result = app.operationRepo.createExpense(
+                    CreateExpenseRequest(
+                        date        = date,
+                        amount      = amt,
+                        categoryId  = categoryId,
+                        description = description.ifBlank { null },
+                        machineId   = assetId.ifBlank { null },
+                        seasonId    = seasonId.ifBlank { null },
+                    )
+                )
+                message = if (result == SaveResult.Queued)
+                    "Saved offline — will sync when connected."
+                else
+                    "Expense saved successfully."
                 reset()
                 loading = false
             }

@@ -19,6 +19,10 @@ interface ApiService {
     @GET("machines")
     suspend fun getAssets(): List<Asset>
 
+    /** All active dropdown options grouped by type — keys: payment_method, rate_type, etc. */
+    @GET("lookups")
+    suspend fun getLookupValues(): Map<String, List<LookupOption>>
+
     // ── Expense ───────────────────────────────────────────────────────────────
     @POST("expenses")
     suspend fun createExpense(@Body request: CreateExpenseRequest): Any

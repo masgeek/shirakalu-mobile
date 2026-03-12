@@ -24,6 +24,12 @@ data class LoginResponse(
 
 // ── Lookups ───────────────────────────────────────────────────────────────────
 
+/** One selectable option from the /lookups endpoint. */
+data class LookupOption(
+    val value: String,
+    val label: String,
+)
+
 data class ExpenseCategory(
     val id: String,
     val name: String,

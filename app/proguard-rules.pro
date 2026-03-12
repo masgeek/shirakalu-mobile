@@ -26,6 +26,11 @@
 # Data model classes
 -keep class com.shirakalu.manager.data.network.model.** { *; }
 
+# Room
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class *
+-keepclassmembers @androidx.room.Entity class * { *; }
+
 # OkHttp
 -dontwarn okhttp3.**
 -dontwarn okio.**

@@ -4,4 +4,5 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.uzzu.env) apply true
+    alias(libs.plugins.ksp) apply false
 }

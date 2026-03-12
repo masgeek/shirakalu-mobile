@@ -8,22 +8,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.data.network.model.CreateIncomeRequest
+import com.shirakalu.manager.data.repository.SaveResult
 import com.shirakalu.manager.ui.common.*
 import java.time.LocalDate
-
-private val PAYMENT_METHODS = listOf(
-    "" to "Select payment…",
-    "cash" to "Cash",
-    "mpesa" to "M-Pesa",
-    "bank_transfer" to "Bank Transfer",
-)
-
-private val RATE_TYPES = listOf(
-    "" to "Select rate type…",
-    "hourly" to "Per hour",
-    "daily"  to "Per day",
-    "per_km" to "Per km",
-)
 
 @Composable
 fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
@@ -43,6 +30,10 @@ fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
     var seasonId      by remember { mutableStateOf("") }
     var loading       by remember { mutableStateOf(false) }
     var message       by remember { mutableStateOf<String?>(null) }
+
+    // Dropdown option lists from the database
+    val paymentOptions = listOf("" to "Select payment…") + formData.paymentMethods
+    val rateTypeOptions = listOf("" to "Select rate type…") + formData.rateTypes
 
     fun reset() {
         date = LocalDate.now().toString(); assetId = ""; serviceType = ""
@@ -97,10 +88,10 @@ fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
         }
 
         DropdownField(label = "Rate Type (optional)", value = rateType,
-            options = RATE_TYPES, onSelect = { rateType = it })
+            options = rateTypeOptions, onSelect = { rateType = it })
 
         DropdownField(label = "Payment Method (optional)", value = paymentMethod,
-            options = PAYMENT_METHODS, onSelect = { paymentMethod = it })
+            options = paymentOptions, onSelect = { paymentMethod = it })
 
         DropdownField(label = "Season (optional)", value = seasonId,
             options = listOf("" to "No season") + formData.seasons.map { it.id to it.name },
@@ -113,15 +104,24 @@ fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             }
             loading = true; message = null
             scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
-                app.api.createIncome(CreateIncomeRequest(
-                    date = date, machineId = assetId, serviceType = serviceType.trim(),
-                    clientName = clientName.ifBlank { null }, amount = amt,
-                    rate = rate.toDoubleOrNull(), rateType = rateType.ifBlank { null },
-                    hoursOrDays = hoursOrDays.toDoubleOrNull(),
-                    paymentMethod = paymentMethod.ifBlank { null },
-                    seasonId = seasonId.ifBlank { null },
-                ))
-                message = "Income saved successfully."
+                val result = app.operationRepo.createIncome(
+                    CreateIncomeRequest(
+                        date          = date,
+                        machineId     = assetId,
+                        serviceType   = serviceType.trim(),
+                        clientName    = clientName.ifBlank { null },
+                        amount        = amt,
+                        rate          = rate.toDoubleOrNull(),
+                        rateType      = rateType.ifBlank { null },
+                        hoursOrDays   = hoursOrDays.toDoubleOrNull(),
+                        paymentMethod = paymentMethod.ifBlank { null },
+                        seasonId      = seasonId.ifBlank { null },
+                    )
+                )
+                message = if (result == SaveResult.Queued)
+                    "Saved offline — will sync when connected."
+                else
+                    "Income saved successfully."
                 reset()
                 loading = false
             }
