@@ -26,7 +26,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Expose API base URL to BuildConfig so it can be set per build variant
-        val apiUrl = System.getenv("ANDROID_API_URL") ?: "http://10.0.2.2:3001"
+        val apiUrl = System.getenv("ANDROID_API_URL") ?: "https://farm.munywele.co.ke/api"
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
     }
 
