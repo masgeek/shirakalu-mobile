@@ -22,7 +22,7 @@ val OnSurfaceVarDark = Color(0xFF0F940F)   // secondary text / placeholder on da
 
 // Surface variants (cards, chips, Settings rows)
 val SurfaceVariantLight = Color(0xFFE5EFE5)
-val SurfaceVariantDark = Color(0xFF263028)
+val SurfaceVariantDark = Color(0xFF161716)
 
 // TextField / Dropdown borders
 val OutlineLight = Color(0xFF4A6A4C)   // visible green-gray border on light

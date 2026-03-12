@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.ui.theme.FarmGreen
+import com.shirakalu.manager.ui.theme.FarmGreenDeep
 import com.shirakalu.manager.ui.theme.FarmGreenLight
 
 @Composable
@@ -111,7 +112,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(50.dp),
             enabled = !state.loading,
             colors = ButtonDefaults.buttonColors(containerColor = FarmGreen),
-            shape = RoundedCornerShape(15.dp) // adjust dp for more/less rounding
+            shape = RoundedCornerShape(10.dp) // adjust dp for more/less rounding
         ) {
             if (state.loading) {
                 CircularProgressIndicator(
