@@ -7,19 +7,19 @@ plugins {
 }
 
 // Load signing credentials from environment variables (set in .env or CI)
-val keystorePath     = System.getenv("ANDROID_KEYSTORE_PATH")
-val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-val keyAlias         = System.getenv("ANDROID_KEY_ALIAS")
-val keyPassword      = System.getenv("ANDROID_KEY_PASSWORD")
+val keystorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")
+val keystorePassword: String? = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val keyAlias: String? = System.getenv("ANDROID_KEY_ALIAS")
+val keyPassword: String? = System.getenv("ANDROID_KEY_PASSWORD")
 
 android {
     namespace = "com.shirakalu.manager"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.shirakalu.manager"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
