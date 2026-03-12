@@ -8,25 +8,38 @@ import androidx.compose.ui.platform.LocalContext
 import com.shirakalu.manager.data.store.ThemePreference
 
 private val LightColors = lightColorScheme(
-    primary         = FarmGreen,
-    onPrimary       = CardLight,
-    primaryContainer = FarmGreenLight,
-    onPrimaryContainer = FarmGreenDeep,
-    background      = SurfaceLight,
-    surface         = CardLight,
-    error           = ErrorRed,
+    primary                = FarmGreen,
+    onPrimary              = CardLight,
+    primaryContainer       = FarmGreenLight,
+    onPrimaryContainer     = FarmGreenDeep,
+    background             = SurfaceLight,
+    onBackground           = OnSurfaceLight,
+    surface                = CardLight,
+    onSurface              = OnSurfaceLight,
+    surfaceVariant         = SurfaceVariantLight,
+    onSurfaceVariant       = OnSurfaceVarLight,
+    outline                = OutlineLight,
+    outlineVariant         = OutlineVarLight,
+    error                  = ErrorRed,
+    onError                = CardLight,
 )
 
 private val DarkColors = darkColorScheme(
-    primary         = FarmGreenDark,
-    onPrimary       = FarmGreenDeep,
-    primaryContainer = FarmGreenDeep,
-    onPrimaryContainer = FarmGreenDark,
-    background      = SurfaceDark,
-    surface         = CardDark,
-    error           = ErrorRedDark,
+    primary                = FarmGreenDark,
+    onPrimary              = FarmGreenDeep,
+    primaryContainer       = FarmGreenDeep,
+    onPrimaryContainer     = FarmGreenDark,
+    background             = SurfaceDark,
+    onBackground           = OnSurfaceDark,
+    surface                = CardDark,
+    onSurface              = OnSurfaceDark,
+    surfaceVariant         = SurfaceVariantDark,
+    onSurfaceVariant       = OnSurfaceVarDark,
+    outline                = OutlineDark,
+    outlineVariant         = OutlineVarDark,
+    error                  = ErrorRedDark,
+    onError                = SurfaceDark,
 )
-
 @Composable
 fun ShirakaluTheme(
     preference: ThemePreference = ThemePreference.SYSTEM,
