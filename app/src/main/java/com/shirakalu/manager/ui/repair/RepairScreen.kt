@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.shirakalu.manager.ShirakaluApp
-import kotlinx.coroutines.launch
 import com.shirakalu.manager.data.network.model.CreateRepairRequest
 import com.shirakalu.manager.ui.common.*
 import java.time.LocalDate
@@ -20,6 +19,7 @@ private val STATUSES = listOf(
 @Composable
 fun RepairScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
     val app = LocalContext.current.applicationContext as ShirakaluApp
+    val scope = rememberCoroutineScope()
     val formData by formDataVm.data.collectAsState()
 
     var date             by remember { mutableStateOf(LocalDate.now().toString()) }
@@ -83,19 +83,18 @@ fun RepairScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
                 message = "Error: Asset and fault description are required."; return@SaveButton
             }
             loading = true; message = null
-            kotlinx.coroutines.MainScope().launch {
-                try {
-                    app.api.createRepair(CreateRepairRequest(
-                        date = date, machineId = assetId,
-                        faultDescription = faultDescription.trim(),
-                        workDone = workDone.ifBlank { null },
-                        mechanicName = mechanicName.ifBlank { null },
-                        labourCost = labourCost.toDoubleOrNull(),
-                        status = status,
-                    ))
-                    message = "Repair logged successfully."; reset()
-                } catch (e: Exception) { message = "Error: ${e.message}" }
-                finally { loading = false }
+            scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
+                app.api.createRepair(CreateRepairRequest(
+                    date = date, machineId = assetId,
+                    faultDescription = faultDescription.trim(),
+                    workDone = workDone.ifBlank { null },
+                    mechanicName = mechanicName.ifBlank { null },
+                    labourCost = labourCost.toDoubleOrNull(),
+                    status = status,
+                ))
+                message = "Repair logged successfully."
+                reset()
+                loading = false
             }
         }
     }

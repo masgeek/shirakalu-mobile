@@ -15,7 +15,7 @@ object ApiClient {
 
     fun build(authDataStore: AuthDataStore): ApiService {
         val authInterceptor = Interceptor { chain ->
-            val token = runBlocking { authDataStore.token.first() }
+            val token = try { runBlocking { authDataStore.token.first() } } catch (_: Exception) { null }
             val request = if (token != null) {
                 chain.request().newBuilder()
                     .addHeader("Authorization", "Bearer $token")

@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.data.network.model.CreateProduceSaleRequest
 import com.shirakalu.manager.ui.common.*
@@ -27,6 +26,7 @@ private val PAYMENT_METHODS = listOf(
 @Composable
 fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
     val app = LocalContext.current.applicationContext as ShirakaluApp
+    val scope = rememberCoroutineScope()
     val formData by formDataVm.data.collectAsState()
 
     var date            by remember { mutableStateOf(LocalDate.now().toString()) }
@@ -139,18 +139,17 @@ fun ProduceScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
                 return@SaveButton
             }
             loading = true; message = null
-            kotlinx.coroutines.MainScope().launch {
-                try {
-                    app.api.createProduceSale(CreateProduceSaleRequest(
-                        date = date, produceCategory = produceCategory,
-                        produceName = produceName.trim(), quantity = qty, unit = unit.trim(),
-                        unitPrice = price, buyerName = buyerName.ifBlank { null },
-                        paymentMethod = paymentMethod.ifBlank { null },
-                        seasonId = seasonId.ifBlank { null }, notes = notes.ifBlank { null },
-                    ))
-                    message = "Produce sale saved successfully."; reset()
-                } catch (e: Exception) { message = "Error: ${e.message}" }
-                finally { loading = false }
+            scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
+                app.api.createProduceSale(CreateProduceSaleRequest(
+                    date = date, produceCategory = produceCategory,
+                    produceName = produceName.trim(), quantity = qty, unit = unit.trim(),
+                    unitPrice = price, buyerName = buyerName.ifBlank { null },
+                    paymentMethod = paymentMethod.ifBlank { null },
+                    seasonId = seasonId.ifBlank { null }, notes = notes.ifBlank { null },
+                ))
+                message = "Produce sale saved successfully."
+                reset()
+                loading = false
             }
         }
     }

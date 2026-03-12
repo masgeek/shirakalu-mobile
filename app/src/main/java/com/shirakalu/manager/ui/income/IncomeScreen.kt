@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.shirakalu.manager.ShirakaluApp
-import kotlinx.coroutines.launch
 import com.shirakalu.manager.data.network.model.CreateIncomeRequest
 import com.shirakalu.manager.ui.common.*
 import java.time.LocalDate
@@ -29,6 +28,7 @@ private val RATE_TYPES = listOf(
 @Composable
 fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
     val app = LocalContext.current.applicationContext as ShirakaluApp
+    val scope = rememberCoroutineScope()
     val formData by formDataVm.data.collectAsState()
 
     var date          by remember { mutableStateOf(LocalDate.now().toString()) }
@@ -112,19 +112,18 @@ fun IncomeScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
                 message = "Error: Asset, service type, and amount are required."; return@SaveButton
             }
             loading = true; message = null
-            kotlinx.coroutines.MainScope().launch {
-                try {
-                    app.api.createIncome(CreateIncomeRequest(
-                        date = date, machineId = assetId, serviceType = serviceType.trim(),
-                        clientName = clientName.ifBlank { null }, amount = amt,
-                        rate = rate.toDoubleOrNull(), rateType = rateType.ifBlank { null },
-                        hoursOrDays = hoursOrDays.toDoubleOrNull(),
-                        paymentMethod = paymentMethod.ifBlank { null },
-                        seasonId = seasonId.ifBlank { null },
-                    ))
-                    message = "Income saved successfully."; reset()
-                } catch (e: Exception) { message = "Error: ${e.message}" }
-                finally { loading = false }
+            scope.launchApi(onError = { message = "Error: $it"; loading = false }) {
+                app.api.createIncome(CreateIncomeRequest(
+                    date = date, machineId = assetId, serviceType = serviceType.trim(),
+                    clientName = clientName.ifBlank { null }, amount = amt,
+                    rate = rate.toDoubleOrNull(), rateType = rateType.ifBlank { null },
+                    hoursOrDays = hoursOrDays.toDoubleOrNull(),
+                    paymentMethod = paymentMethod.ifBlank { null },
+                    seasonId = seasonId.ifBlank { null },
+                ))
+                message = "Income saved successfully."
+                reset()
+                loading = false
             }
         }
     }

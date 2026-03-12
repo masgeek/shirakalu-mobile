@@ -9,12 +9,12 @@ import androidx.compose.ui.unit.dp
 import com.shirakalu.manager.ShirakaluApp
 import com.shirakalu.manager.data.network.model.CreateExpenseRequest
 import com.shirakalu.manager.ui.common.*
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
 fun ExpenseScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
     val app = LocalContext.current.applicationContext as ShirakaluApp
+    val scope = rememberCoroutineScope()
     val formData by formDataVm.data.collectAsState()
 
     var date        by remember { mutableStateOf(LocalDate.now().toString()) }
@@ -83,19 +83,16 @@ fun ExpenseScreen(formDataVm: FormDataViewModel, padding: PaddingValues) {
             }
             loading = true
             message = null
-            kotlinx.coroutines.MainScope().launch {
-                try {
-                    app.api.createExpense(CreateExpenseRequest(
-                        date = date, amount = amt, categoryId = categoryId,
-                        description = description.ifBlank { null },
-                        machineId = assetId.ifBlank { null },
-                        seasonId  = seasonId.ifBlank { null },
-                    ))
-                    message = "Expense saved successfully."
-                    reset()
-                } catch (e: Exception) {
-                    message = "Error: ${e.message}"
-                } finally { loading = false }
+            scope.launchApi(onError = { message = "Error: $it" }) {
+                app.api.createExpense(CreateExpenseRequest(
+                    date = date, amount = amt, categoryId = categoryId,
+                    description = description.ifBlank { null },
+                    machineId = assetId.ifBlank { null },
+                    seasonId  = seasonId.ifBlank { null },
+                ))
+                message = "Expense saved successfully."
+                reset()
+                loading = false
             }
         }
     }

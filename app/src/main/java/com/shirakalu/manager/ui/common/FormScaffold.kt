@@ -10,6 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,6 +60,25 @@ fun FieldLabel(text: String, required: Boolean = false) {
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
     )
+}
+
+/**
+ * Launch an API call safely from a form screen.
+ * - Uses the composable-scoped [scope] so the coroutine is cancelled when the screen leaves.
+ * - Re-throws [CancellationException] so structured cancellation is never broken.
+ * - Calls [onError] with a human-readable message for every other failure.
+ */
+fun CoroutineScope.launchApi(
+    onError: (String) -> Unit,
+    block: suspend () -> Unit,
+) = launch {
+    try {
+        block()
+    } catch (e: CancellationException) {
+        throw e          // must not be swallowed — it signals coroutine cancellation
+    } catch (e: Throwable) {
+        onError(e.message ?: "An unexpected error occurred")
+    }
 }
 
 /** Explicit high-contrast colors for every OutlinedTextField in form screens. */
