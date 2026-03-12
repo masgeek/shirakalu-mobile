@@ -12,6 +12,8 @@ val keystorePassword: String? = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 val keyAlias: String? = System.getenv("ANDROID_KEY_ALIAS")
 val keyPassword: String? = System.getenv("ANDROID_KEY_PASSWORD")
 
+fun q(v: String?) = "\"${v?.trim()?.removeSurrounding("\"")}\""
+
 android {
     namespace = "com.shirakalu.manager"
     compileSdk = 36
@@ -26,8 +28,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Expose API base URL to BuildConfig so it can be set per build variant
-        val apiUrl = System.getenv("ANDROID_API_URL") ?: "https://farm.munywele.co.ke/api"
-        buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
+//        val apiUrl = System.getenv("ANDROID_API_URL") ?: "https://farm.munywele.co.ke/api"
+        val apiUrl = env.ANDROID_API_URL.orElse("https://farm.munywele.co.ke/api")
+        buildConfigField("String", "API_BASE_URL", q(apiUrl))
     }
 
     signingConfigs {
